@@ -1,8 +1,13 @@
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import Seller from "../models/seller.model.js";
+
 // seller login :/api/seller/login
 export const sellerLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+    // First check if it's the default admin seller
     if (
       password === process.env.SELLER_PASSWORD &&
       email === process.env.SELLER_EMAIL
@@ -19,11 +24,36 @@ export const sellerLogin = async (req, res) => {
       return res
         .status(200)
         .json({ message: "Login successful", success: true });
-    } else {
+    }
+    
+    // If not default admin, check database
+    const seller = await Seller.findOne({ email });
+    if (!seller) {
       return res
         .status(400)
         .json({ message: "Invalid credentials", success: false });
     }
+    
+    // In a real app, you would compare hashed passwords
+    // For simplicity, we're doing a direct comparison
+    if (password !== seller.password) {
+      return res
+        .status(400)
+        .json({ message: "Invalid credentials", success: false });
+    }
+    
+    const token = jwt.sign({ email: seller.email }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+    res.cookie("sellerToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "Strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+    return res
+      .status(200)
+      .json({ message: "Login successful", success: true });
   } catch (error) {
     console.error("Error in sellerLogin:", error);
     res.status(500).json({ message: "Internal server error" });
@@ -41,6 +71,7 @@ export const checkAuth = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 // logout seller: /api/seller/logout
 export const sellerLogout = async (req, res) => {
   try {

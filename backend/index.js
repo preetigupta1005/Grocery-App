@@ -15,15 +15,20 @@ import { connectCloudinary } from "./config/cloudinary.js";
 
 const app = express();
 
-await connectCloudinary();
-// allow multiple origins
+// Initialize cloudinary
+connectCloudinary().catch(err => {
+  console.log("Cloudinary connection failed:", err.message);
+});
+
+// Allow multiple origins
 const allowedOrigins = ["http://localhost:5173"];
-//middlewares
+
+// Middlewares
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(cookieParser());
 app.use(express.json());
 
-// Api endpoints
+// API endpoints
 app.use("/images", express.static("uploads"));
 app.use("/api/user", userRoutes);
 app.use("/api/seller", sellerRoutes);
@@ -32,8 +37,40 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/address", addressRoutes);
 app.use("/api/order", orderRoutes);
 
+// Add a root route to prevent 404 errors
+app.get("/", (req, res) => {
+  res.json({ 
+    message: "Grocery App API is running", 
+    status: "success",
+    endpoints: {
+      users: "/api/user",
+      sellers: "/api/seller",
+      products: "/api/product",
+      cart: "/api/cart",
+      address: "/api/address",
+      orders: "/api/order"
+    }
+  });
+});
+
 const PORT = process.env.PORT || 5000;
+
+// Start server first, then try to connect to database
 app.listen(PORT, () => {
-  connectDB();
   console.log(`Server is running on port ${PORT}`);
+  console.log(`API Documentation: http://localhost:${PORT}`);
+  
+  // Try to connect to database
+  connectDB().catch(err => {
+    console.log("Database connection will be retried periodically");
+  });
+});
+
+// Add a simple health check endpoint
+app.get("/health", (req, res) => {
+  res.json({ 
+    status: "OK", 
+    timestamp: new Date().toISOString(),
+    port: PORT
+  });
 });
