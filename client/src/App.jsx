@@ -17,6 +17,7 @@ import AddProduct from "./pages/seller/AddProduct";
 import ProductList from "./pages/seller/ProductList";
 import Orders from "./pages/seller/Orders";
 import StaticPage from "./pages/StaticPage";
+import Dashboard from "./pages/seller/Dashboard";
 
 const App = () => {
   const isSellerPath = useLocation().pathname.includes("seller");
@@ -57,11 +58,8 @@ const App = () => {
             path="/seller"
             element={isSeller ? <SellerLayout /> : <SellerLogin />}
           >
-            <Route index element={isSeller ? <AddProduct /> : null} />
-            <Route
-              path="product-list"
-              element={isSeller ? <ProductList /> : null}
-            />
+            <Route index element={isSeller ? <Dashboard /> : null} />
+            <Route path="product-list" element={isSeller ? <ProductList /> : null} />
             <Route path="orders" element={isSeller ? <Orders /> : null} />
           </Route>
         </Routes>

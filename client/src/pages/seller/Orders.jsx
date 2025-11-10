@@ -74,7 +74,7 @@ const Orders = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="p-2 border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+              className="p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
             >
               <option value="All">All Orders</option>
               {statuses.map((status, index) => (
@@ -97,7 +97,7 @@ const Orders = () => {
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
@@ -124,10 +124,10 @@ const Orders = () => {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredOrders.map((order) => (
-                    <tr key={order._id} className="hover:bg-gray-50">
+                    <tr key={order._id} className="hover:bg-gray-50 transition">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="flex-shrink-0 h-16 w-16 border border-gray-200 rounded">
+                          <div className="flex-shrink-0 h-16 w-16 border border-gray-200 rounded-lg">
                             <img
                               src={`http://localhost:5000/images/${order.items[0]?.product?.image[0]}`}
                               alt="Product"
@@ -155,13 +155,13 @@ const Orders = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        ${order.amount?.toFixed(2)}
+                        <span className="font-medium">${order.amount?.toFixed(2)}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <select
                           value={order.status}
                           onChange={(e) => updateOrderStatus(order._id, e.target.value)}
-                          className={`text-sm font-medium px-3 py-1 rounded-full ${
+                          className={`text-sm font-medium px-3 py-1 rounded-full transition ${
                             order.status === "Processing" ? "bg-yellow-100 text-yellow-800" :
                             order.status === "Shipped" ? "bg-blue-100 text-blue-800" :
                             order.status === "Delivered" ? "bg-green-100 text-green-800" :
@@ -182,7 +182,7 @@ const Orders = () => {
                             // In a real app, you might want to show order details in a modal
                             console.log("View order details", order);
                           }}
-                          className="text-indigo-600 hover:text-indigo-900"
+                          className="text-indigo-600 hover:text-indigo-900 transition"
                         >
                           View Details
                         </button>
@@ -198,4 +198,5 @@ const Orders = () => {
     </div>
   );
 };
+
 export default Orders;

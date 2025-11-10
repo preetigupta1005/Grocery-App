@@ -34,12 +34,12 @@ const SellerLayout = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-gray-50">
       {/* Header */}
       <header className="flex items-center justify-between px-4 md:px-8 border-b border-gray-300 py-3 bg-white shadow-sm">
         <Link to="/" className="flex items-center">
           <h1 className="text-2xl font-bold text-indigo-600">Grocery Store</h1>
-          <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded">
+          <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full">
             Seller Panel
           </span>
         </Link>
@@ -65,7 +65,7 @@ const SellerLayout = () => {
       {/* Main Content */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <aside className="w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm">
           <nav className="flex-1 py-6 px-4">
             <ul className="space-y-2">
               {sidebarLinks.map((item) => (
@@ -76,7 +76,7 @@ const SellerLayout = () => {
                     className={({ isActive }) => 
                       `flex items-center px-4 py-3 rounded-lg transition ${
                         isActive
-                          ? "bg-indigo-50 text-indigo-600 font-medium"
+                          ? "bg-indigo-50 text-indigo-600 font-medium shadow-sm"
                           : "text-gray-700 hover:bg-gray-100"
                       }`
                     }
@@ -106,7 +106,7 @@ const SellerLayout = () => {
         </aside>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-auto bg-gray-50">
+        <main className="flex-1 overflow-auto p-4 md:p-8 bg-gray-50">
           <Outlet />
         </main>
       </div>

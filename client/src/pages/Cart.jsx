@@ -28,6 +28,7 @@ const Cart = () => {
   const [paymentOption, setPaymentOption] = useState("COD");
   const [couponCode, setCouponCode] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [isCouponApplied, setIsCouponApplied] = useState(false);
 
   const getCart = () => {
     let tempArray = [];
@@ -73,14 +74,24 @@ const Cart = () => {
     // Simple coupon logic - in a real app, this would be validated on the server
     if (couponCode === "SAVE10") {
       setDiscount(10);
+      setIsCouponApplied(true);
       toast.success("Coupon applied! 10% discount");
     } else if (couponCode === "SAVE20") {
       setDiscount(20);
+      setIsCouponApplied(true);
       toast.success("Coupon applied! 20% discount");
     } else {
       setDiscount(0);
+      setIsCouponApplied(false);
       toast.error("Invalid coupon code");
     }
+  };
+
+  const removeCoupon = () => {
+    setDiscount(0);
+    setIsCouponApplied(false);
+    setCouponCode("");
+    toast.success("Coupon removed");
   };
 
   const subtotal = totalCartAmount();
@@ -134,7 +145,7 @@ const Cart = () => {
     <div className="flex flex-col md:flex-row py-16 max-w-6xl w-full px-4 mx-auto gap-8">
       <div className="flex-1">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-medium">
+          <h1 className="text-3xl font-bold text-gray-800">
             Shopping Cart{" "}
             <span className="text-sm text-indigo-500">({cartCount()} Items)</span>
           </h1>
@@ -149,7 +160,7 @@ const Cart = () => {
           </button>
         </div>
 
-        <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 text-base font-medium pb-3 border-b">
+        <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 text-base font-medium pb-3 border-b border-gray-200">
           <p className="text-left">Product Details</p>
           <p className="text-center">Price</p>
           <p className="text-center">Quantity</p>
@@ -159,7 +170,7 @@ const Cart = () => {
         {cartArray.map((product, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 items-center py-4 border-b"
+            className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 items-center py-4 border-b border-gray-200"
           >
             <div className="flex items-center gap-4">
               <div
@@ -167,7 +178,7 @@ const Cart = () => {
                   navigate(`/product/${product.category}/${product._id}`);
                   scrollTo(0, 0);
                 }}
-                className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 rounded cursor-pointer"
+                className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 rounded-lg cursor-pointer hover:border-indigo-300 transition"
               >
                 <img
                   className="max-w-full h-full object-contain p-2"
@@ -176,7 +187,7 @@ const Cart = () => {
                 />
               </div>
               <div>
-                <p className="font-semibold">{product.name}</p>
+                <p className="font-semibold text-gray-800">{product.name}</p>
                 <p className="text-gray-500 text-sm">{product.category}</p>
                 <button
                   onClick={() => removeFromCart(product._id)}
@@ -191,21 +202,21 @@ const Cart = () => {
             </div>
             
             <div className="md:text-center mt-4 md:mt-0">
-              <p className="font-medium">${product.offerPrice}</p>
+              <p className="font-medium text-gray-800">${product.offerPrice}</p>
             </div>
             
             <div className="md:text-center mt-4 md:mt-0">
-              <div className="flex items-center justify-center border border-gray-300 rounded w-fit mx-auto">
+              <div className="flex items-center justify-center border border-gray-300 rounded-lg w-fit mx-auto">
                 <button
                   onClick={() => updateCartItem(product._id, Math.max(1, cartItems[product._id] - 1))}
-                  className="px-3 py-1 text-gray-600 hover:bg-gray-100"
+                  className="px-3 py-1 text-gray-600 hover:bg-gray-100 rounded-l-lg"
                 >
                   -
                 </button>
                 <span className="px-3 py-1">{cartItems[product._id]}</span>
                 <button
                   onClick={() => updateCartItem(product._id, cartItems[product._id] + 1)}
-                  className="px-3 py-1 text-gray-600 hover:bg-gray-100"
+                  className="px-3 py-1 text-gray-600 hover:bg-gray-100 rounded-r-lg"
                 >
                   +
                 </button>
@@ -213,7 +224,7 @@ const Cart = () => {
             </div>
             
             <div className="md:text-center mt-4 md:mt-0">
-              <p className="font-medium">${(product.offerPrice * product.quantity).toFixed(2)}</p>
+              <p className="font-medium text-gray-800">${(product.offerPrice * product.quantity).toFixed(2)}</p>
             </div>
           </div>
         ))}
@@ -229,14 +240,14 @@ const Cart = () => {
         </button>
       </div>
       
-      <div className="md:max-w-[360px] w-full bg-gray-50 p-6 rounded-lg border border-gray-200">
-        <h2 className="text-xl font-bold mb-6">Order Summary</h2>
+      <div className="md:max-w-[360px] w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <h2 className="text-xl font-bold text-gray-800 mb-6">Order Summary</h2>
         
         <div className="space-y-4">
           <div>
-            <p className="text-sm font-medium uppercase text-gray-500">Delivery Address</p>
-            <div className="relative mt-2">
-              <div className="bg-white p-3 border border-gray-300 rounded">
+            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Delivery Address</p>
+            <div className="relative">
+              <div className="bg-gray-50 p-3 border border-gray-300 rounded-lg">
                 {selectedAddress ? (
                   <p className="text-gray-700">
                     {selectedAddress.firstName} {selectedAddress.lastName}
@@ -259,7 +270,7 @@ const Cart = () => {
               </button>
               
               {showAddress && address.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 py-1 bg-white border border-gray-300 rounded shadow-lg z-10">
+                <div className="absolute top-full left-0 right-0 mt-1 py-1 bg-white border border-gray-300 rounded-lg shadow-lg z-10">
                   {address.map((addr, index) => (
                     <p
                       key={index}
@@ -288,30 +299,43 @@ const Cart = () => {
           </div>
 
           <div>
-            <p className="text-sm font-medium uppercase text-gray-500">Coupon Code</p>
-            <div className="flex gap-2 mt-2">
+            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Coupon Code</p>
+            <div className="flex gap-2">
               <input
                 type="text"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
                 placeholder="Enter coupon code"
-                className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm"
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                disabled={isCouponApplied}
               />
-              <button
-                onClick={applyCoupon}
-                className="bg-indigo-500 text-white px-4 py-2 rounded text-sm hover:bg-indigo-600"
-              >
-                Apply
-              </button>
+              {isCouponApplied ? (
+                <button
+                  onClick={removeCoupon}
+                  className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600"
+                >
+                  Remove
+                </button>
+              ) : (
+                <button
+                  onClick={applyCoupon}
+                  className="bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-600"
+                >
+                  Apply
+                </button>
+              )}
             </div>
+            {isCouponApplied && (
+              <p className="text-green-600 text-sm mt-1">Coupon applied! {discount}% discount</p>
+            )}
           </div>
 
           <div>
-            <p className="text-sm font-medium uppercase text-gray-500">Payment Method</p>
+            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Payment Method</p>
             <select
               onChange={(e) => setPaymentOption(e.target.value)}
               value={paymentOption}
-              className="w-full border border-gray-300 rounded px-3 py-2 mt-2 outline-none"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             >
               <option value="COD">Cash On Delivery</option>
               <option value="Online">Online Payment</option>
@@ -319,7 +343,7 @@ const Cart = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-300 my-6 pt-6 space-y-3">
+        <div className="border-t border-gray-200 my-6 pt-6 space-y-3">
           <div className="flex justify-between">
             <span className="text-gray-600">Subtotal</span>
             <span>${subtotal.toFixed(2)}</span>
@@ -334,7 +358,7 @@ const Cart = () => {
               <span>-${discountAmount.toFixed(2)}</span>
             </div>
           )}
-          <div className="flex justify-between text-lg font-bold mt-3">
+          <div className="flex justify-between text-lg font-bold mt-3 text-gray-800">
             <span>Total</span>
             <span>${totalAmount.toFixed(2)}</span>
           </div>
@@ -343,7 +367,7 @@ const Cart = () => {
         <button
           onClick={placeOrder}
           disabled={!selectedAddress}
-          className={`w-full py-3 mt-4 font-medium rounded transition ${
+          className={`w-full py-3 mt-4 font-medium rounded-lg transition ${
             selectedAddress 
               ? "bg-indigo-500 text-white hover:bg-indigo-600 cursor-pointer" 
               : "bg-gray-300 text-gray-500 cursor-not-allowed"

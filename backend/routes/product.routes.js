@@ -7,6 +7,7 @@ import {
   getProductById,
   getProducts,
   getRelatedProducts,
+  removeProduct
 } from "../controller/product.controller.js";
 import { upload } from "../config/multer.js";
 const router = express.Router();
@@ -16,5 +17,6 @@ router.get("/list", getProducts);
 router.get("/:id", getProductById);
 router.get("/related/:category", getRelatedProducts);
 router.post("/stock", authSeller, changeStock);
+router.delete("/remove/:id", authSeller, removeProduct);
 
 export default router;
