@@ -1,104 +1,112 @@
 import { useState } from "react";
-import { useAppContext } from "../context/appContext";
-import { toast } from "react-hot-toast";
+import { assets } from "../assets/assets";
+import { useAppContext } from "../context/AppContext";
+
 const Auth = () => {
-  const [state, setState] = useState("login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const { setShowUserLogin, setUser, axios, navigate } = useAppContext();
+  const [isLogin, setIsLogin] = useState(true);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+  const { setShowUserLogin, axios, setUser, navigate } = useAppContext();
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      e.preventDefault();
-      const { data } = await axios.post(`/api/user/${state}`, {
-        name,
-        email,
-        password,
-      });
+      let { data } = await axios.post(
+        `/api/user/${isLogin ? "login" : "register"}`,
+        formData
+      );
       if (data.success) {
-        toast.success(data.message);
-        navigate("/");
         setUser(data.user);
+        navigate("/");
         setShowUserLogin(false);
       } else {
-        toast.error(data.message);
+        alert(data.message);
       }
-    } catch (error) {}
+    } catch (error) {
+      alert(error.message);
+    }
   };
+
   return (
-    <div
-      onClick={() => setShowUserLogin(false)}
-      className="fixed top-0 left-0 bottom-0 right-0 z-30 flex items-center justify-center  bg-black/50 text-gray-600"
-    >
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
       <form
         onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="flex flex-col gap-4 m-auto items-start p-8 py-12 w-80 sm:w-[352px] rounded-lg shadow-xl border border-gray-200 bg-white"
+        className="bg-white rounded-lg p-6 md:p-8 w-full max-w-[400px] relative"
       >
-        <p className="text-2xl font-medium m-auto">
-          <span className="text-indigo-500">User</span>{" "}
-          {state === "login" ? "Login" : "Register"}
-        </p>
-        {state === "register" && (
-          <div className="w-full">
-            <p>Name</p>
-            <input
-              onChange={(e) => setName(e.target.value)}
-              value={name}
-              placeholder="type here"
-              className="border border-gray-200 rounded w-full p-2 mt-1 outline-indigo-500"
-              type="text"
-              required
-            />
-          </div>
+        <button
+          type="button"
+          onClick={() => setShowUserLogin(false)}
+          className="absolute top-4 right-4"
+        >
+          <img src={assets.cross_icon} alt="close" className="w-5" />
+        </button>
+        <h1 className="text-2xl font-semibold mb-6 text-gray-800">
+          {isLogin ? "Login" : "Sign Up"}
+        </h1>
+        {!isLogin && (
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            placeholder="Full Name"
+            className="border border-gray-300 rounded-md px-4 py-2.5 w-full mb-4 outline-none focus:border-indigo-500"
+            required
+          />
         )}
-        <div className="w-full ">
-          <p>Email</p>
-          <input
-            onChange={(e) => setEmail(e.target.value)}
-            value={email}
-            placeholder="type here"
-            className="border border-gray-200 rounded w-full p-2 mt-1 outline-indigo-500"
-            type="email"
-            required
-          />
-        </div>
-        <div className="w-full ">
-          <p>Password</p>
-          <input
-            onChange={(e) => setPassword(e.target.value)}
-            value={password}
-            placeholder="type here"
-            className="border border-gray-200 rounded w-full p-2 mt-1 outline-indigo-500"
-            type="password"
-            required
-          />
-        </div>
-        {state === "register" ? (
+        <input
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          placeholder="Email"
+          className="border border-gray-300 rounded-md px-4 py-2.5 w-full mb-4 outline-none focus:border-indigo-500"
+          required
+        />
+        <input
+          type="password"
+          name="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          placeholder="Password"
+          className="border border-gray-300 rounded-md px-4 py-2.5 w-full mb-6 outline-none focus:border-indigo-500"
+          required
+        />
+        <button
+          type="submit"
+          className="w-full py-2.5 rounded-md bg-indigo-600 text-white mb-4 hover:bg-indigo-700"
+        >
+          {isLogin ? "Login" : "Create Account"}
+        </button>
+        {isLogin ? (
           <p>
-            Already have account?{" "}
+            Don't have an account?{" "}
             <span
-              onClick={() => setState("login")}
-              className="text-indigo-500 cursor-pointer"
+              onClick={() => setIsLogin(false)}
+              className="text-indigo-600 cursor-pointer font-medium"
             >
-              click here
+              Sign Up
             </span>
           </p>
         ) : (
           <p>
-            Create an account?{" "}
+            Already have an account?{" "}
             <span
-              onClick={() => setState("register")}
-              className="text-indigo-500 cursor-pointer"
+              onClick={() => setIsLogin(true)}
+              className="text-indigo-600 cursor-pointer font-medium"
             >
-              click here
+              Login
             </span>
           </p>
         )}
-        <button className="bg-indigo-500 hover:bg-indigo-600 transition-all text-white w-full py-2 rounded-md cursor-pointer">
-          {state === "register" ? "Create Account" : "Login"}
-        </button>
       </form>
     </div>
   );

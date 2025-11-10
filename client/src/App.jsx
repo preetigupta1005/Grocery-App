@@ -6,7 +6,7 @@ import Cart from "./pages/Cart";
 import Navbar from "./components/Navbar";
 import { Toaster } from "react-hot-toast";
 import Footer from "./components/Footer";
-import { useAppContext } from "./context/appContext";
+import { useAppContext } from "./context/AppContext";
 import Auth from "./modals/Auth";
 import ProductCategory from "./pages/ProductCategory";
 import Address from "./pages/Address";
@@ -16,6 +16,8 @@ import SellerLayout from "./pages/seller/SellerLayout";
 import AddProduct from "./pages/seller/AddProduct";
 import ProductList from "./pages/seller/ProductList";
 import Orders from "./pages/seller/Orders";
+import StaticPage from "./pages/StaticPage";
+
 const App = () => {
   const isSellerPath = useLocation().pathname.includes("seller");
   const { showUserLogin, isSeller } = useAppContext();
@@ -35,6 +37,22 @@ const App = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/add-address" element={<Address />} />
           <Route path="/my-orders" element={<MyOrders />} />
+          
+          {/* Static Pages */}
+          <Route path="/about" element={<StaticPage page="about" />} />
+          <Route path="/careers" element={<StaticPage page="careers" />} />
+          <Route path="/press" element={<StaticPage page="press" />} />
+          <Route path="/blog" element={<StaticPage page="blog" />} />
+          <Route path="/partners" element={<StaticPage page="partners" />} />
+          <Route path="/help" element={<StaticPage page="help" />} />
+          <Route path="/safety" element={<StaticPage page="safety" />} />
+          <Route path="/cancellation" element={<StaticPage page="cancellation" />} />
+          <Route path="/contact" element={<StaticPage page="contact" />} />
+          <Route path="/accessibility" element={<StaticPage page="accessibility" />} />
+          <Route path="/privacy" element={<StaticPage page="privacy" />} />
+          <Route path="/terms" element={<StaticPage page="terms" />} />
+          <Route path="/sitemap" element={<StaticPage page="sitemap" />} />
+          
           <Route
             path="/seller"
             element={isSeller ? <SellerLayout /> : <SellerLogin />}
