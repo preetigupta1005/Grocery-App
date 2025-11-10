@@ -16,6 +16,7 @@ const Cart = () => {
     updateCartItem,
     axios,
     user,
+    updateCartProduct // Add this to track cart products for recommendations
   } = useAppContext();
 
   // state to store the products available in cart
@@ -69,6 +70,18 @@ const Cart = () => {
       getCart();
     }
   }, [products, cartItems]);
+
+  // Update cart products for recommendations when cart items change
+  useEffect(() => {
+    if (user && cartItems) {
+      // For each product in cart, update recommendation data
+      Object.keys(cartItems).forEach(productId => {
+        if (cartItems[productId] > 0) {
+          updateCartProduct(productId);
+        }
+      });
+    }
+  }, [cartItems, user, updateCartProduct]);
 
   const applyCoupon = () => {
     // Simple coupon logic - in a real app, this would be validated on the server
@@ -129,11 +142,11 @@ const Cart = () => {
   if (!products.length || !cartItems) {
     return (
       <div className="mt-16 text-center py-12">
-        <h1 className="text-3xl font-medium text-gray-500">Your cart is empty</h1>
-        <p className="text-gray-400 mt-2">Add some products to your cart</p>
+        <h1 className="text-3xl font-medium text-gray-500 dark:text-gray-400">Your cart is empty</h1>
+        <p className="text-gray-400 dark:text-gray-500 mt-2">Add some products to your cart</p>
         <button 
           onClick={() => navigate("/products")}
-          className="mt-6 px-6 py-3 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition"
+          className="mt-6 px-6 py-3 bg-indigo-500 dark:bg-indigo-600 text-white rounded-lg hover:bg-indigo-600 dark:hover:bg-indigo-700 transition"
         >
           Continue Shopping
         </button>
@@ -145,13 +158,13 @@ const Cart = () => {
     <div className="flex flex-col md:flex-row py-16 max-w-6xl w-full px-4 mx-auto gap-8">
       <div className="flex-1">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
             Shopping Cart{" "}
-            <span className="text-sm text-indigo-500">({cartCount()} Items)</span>
+            <span className="text-sm text-indigo-500 dark:text-indigo-400">({cartCount()} Items)</span>
           </h1>
           <button
             onClick={() => navigate("/products")}
-            className="hidden md:flex items-center gap-2 text-indigo-500 hover:text-indigo-700 font-medium"
+            className="hidden md:flex items-center gap-2 text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium"
           >
             <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M14.09 5.5H1M6.143 10 1 5.5 6.143 1" stroke="#615fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -160,7 +173,7 @@ const Cart = () => {
           </button>
         </div>
 
-        <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 text-base font-medium pb-3 border-b border-gray-200">
+        <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 dark:text-gray-400 text-base font-medium pb-3 border-b border-gray-200 dark:border-gray-700">
           <p className="text-left">Product Details</p>
           <p className="text-center">Price</p>
           <p className="text-center">Quantity</p>
@@ -170,7 +183,7 @@ const Cart = () => {
         {cartArray.map((product, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 items-center py-4 border-b border-gray-200"
+            className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] text-gray-500 dark:text-gray-400 items-center py-4 border-b border-gray-200 dark:border-gray-700"
           >
             <div className="flex items-center gap-4">
               <div
@@ -178,7 +191,7 @@ const Cart = () => {
                   navigate(`/product/${product.category}/${product._id}`);
                   scrollTo(0, 0);
                 }}
-                className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 rounded-lg cursor-pointer hover:border-indigo-300 transition"
+                className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500 transition"
               >
                 <img
                   className="max-w-full h-full object-contain p-2"
@@ -187,11 +200,11 @@ const Cart = () => {
                 />
               </div>
               <div>
-                <p className="font-semibold text-gray-800">{product.name}</p>
-                <p className="text-gray-500 text-sm">{product.category}</p>
+                <p className="font-semibold text-gray-800 dark:text-white">{product.name}</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">{product.category}</p>
                 <button
                   onClick={() => removeFromCart(product._id)}
-                  className="text-red-500 hover:text-red-700 text-sm mt-2 flex items-center gap-1"
+                  className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm mt-2 flex items-center gap-1"
                 >
                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="m12.5 7.5-5 5m0-5 5 5m5.833-2.5a8.333 8.333 0 1 1-16.667 0 8.333 8.333 0 0 1 16.667 0" stroke="#FF532E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -200,183 +213,221 @@ const Cart = () => {
                 </button>
               </div>
             </div>
-            
-            <div className="md:text-center mt-4 md:mt-0">
-              <p className="font-medium text-gray-800">${product.offerPrice}</p>
+            <div className="text-center">
+              <p className="font-medium text-gray-800 dark:text-white">${product.offerPrice}</p>
             </div>
-            
-            <div className="md:text-center mt-4 md:mt-0">
-              <div className="flex items-center justify-center border border-gray-300 rounded-lg w-fit mx-auto">
+            <div className="flex items-center justify-center">
+              <div className="flex items-center border border-gray-300 dark:border-gray-600 rounded-lg">
                 <button
-                  onClick={() => updateCartItem(product._id, Math.max(1, cartItems[product._id] - 1))}
-                  className="px-3 py-1 text-gray-600 hover:bg-gray-100 rounded-l-lg"
+                  onClick={() => updateCartItem(product._id, product.quantity - 1)}
+                  disabled={product.quantity <= 1}
+                  className={`w-8 h-8 flex items-center justify-center ${
+                    product.quantity <= 1
+                      ? "text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  }`}
                 >
-                  -
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                  </svg>
                 </button>
-                <span className="px-3 py-1">{cartItems[product._id]}</span>
+                <span className="w-10 h-8 flex items-center justify-center text-gray-800 dark:text-white">
+                  {product.quantity}
+                </span>
                 <button
-                  onClick={() => updateCartItem(product._id, cartItems[product._id] + 1)}
-                  className="px-3 py-1 text-gray-600 hover:bg-gray-100 rounded-r-lg"
+                  onClick={() => updateCartItem(product._id, product.quantity + 1)}
+                  className="w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
-                  +
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
                 </button>
               </div>
             </div>
-            
-            <div className="md:text-center mt-4 md:mt-0">
-              <p className="font-medium text-gray-800">${(product.offerPrice * product.quantity).toFixed(2)}</p>
+            <div className="text-center font-medium text-gray-800 dark:text-white">
+              ${(product.offerPrice * product.quantity).toFixed(2)}
             </div>
           </div>
         ))}
 
-        <button
-          onClick={() => navigate("/products")}
-          className="md:hidden flex items-center mt-6 gap-2 text-indigo-500 font-medium"
-        >
-          <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14.09 5.5H1M6.143 10 1 5.5 6.143 1" stroke="#615fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Continue Shopping
-        </button>
+        <div className="mt-8 flex flex-col md:flex-row gap-4">
+          <button
+            onClick={() => navigate("/products")}
+            className="flex items-center gap-2 text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium py-3 px-6 border border-indigo-500 dark:border-indigo-400 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition"
+          >
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.09 5.5H1M6.143 10 1 5.5 6.143 1" stroke="#615fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Continue Shopping
+          </button>
+          <button
+            onClick={() => setCartItems({})}
+            className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium py-3 px-6 border border-red-500 dark:border-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+          >
+            Clear Cart
+          </button>
+        </div>
       </div>
-      
-      <div className="md:max-w-[360px] w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">Order Summary</h2>
-        
-        <div className="space-y-4">
-          <div>
-            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Delivery Address</p>
-            <div className="relative">
-              <div className="bg-gray-50 p-3 border border-gray-300 rounded-lg">
-                {selectedAddress ? (
-                  <p className="text-gray-700">
-                    {selectedAddress.firstName} {selectedAddress.lastName}
-                    <br />
-                    {selectedAddress.street}, {selectedAddress.city}
-                    <br />
-                    {selectedAddress.state}, {selectedAddress.zipCode}
-                    <br />
-                    {selectedAddress.country}
-                  </p>
-                ) : (
-                  <p className="text-gray-500">No address selected</p>
-                )}
+
+      <div className="w-full md:w-96">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 sticky top-24">
+          <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-6">Order Summary</h2>
+          
+          <div className="space-y-4">
+            <div className="flex justify-between">
+              <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
+              <span className="font-medium text-gray-800 dark:text-white">${subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600 dark:text-gray-400">Tax (2%)</span>
+              <span className="font-medium text-gray-800 dark:text-white">${tax.toFixed(2)}</span>
+            </div>
+            {isCouponApplied && (
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Discount ({discount}%)</span>
+                <span className="font-medium text-green-600 dark:text-green-400">-${discountAmount.toFixed(2)}</span>
               </div>
-              <button
-                onClick={() => navigate("/add-address")}
-                className="mt-2 text-indigo-500 hover:text-indigo-700 text-sm font-medium"
-              >
-                {selectedAddress ? "Change Address" : "Add Address"}
-              </button>
-              
-              {showAddress && address.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 py-1 bg-white border border-gray-300 rounded-lg shadow-lg z-10">
-                  {address.map((addr, index) => (
-                    <p
-                      key={index}
-                      onClick={() => {
-                        setSelectedAddress(addr);
-                        setShowAddress(false);
-                      }}
-                      className="text-gray-700 p-3 hover:bg-gray-100 cursor-pointer"
-                    >
-                      {addr.firstName} {addr.lastName}
-                      <br />
-                      <span className="text-sm text-gray-500">
-                        {addr.street}, {addr.city}, {addr.state}
-                      </span>
-                    </p>
-                  ))}
-                  <p
-                    onClick={() => navigate("/add-address")}
-                    className="text-indigo-500 text-center cursor-pointer p-3 hover:bg-indigo-50"
-                  >
-                    Add New Address
-                  </p>
-                </div>
-              )}
+            )}
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-4 flex justify-between">
+              <span className="text-lg font-bold text-gray-800 dark:text-white">Total</span>
+              <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400">${totalAmount.toFixed(2)}</span>
             </div>
           </div>
 
-          <div>
-            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Coupon Code</p>
-            <div className="flex gap-2">
+          <div className="mt-6">
+            <div className="flex gap-2 mb-4">
               <input
                 type="text"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
                 placeholder="Enter coupon code"
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                disabled={isCouponApplied}
+                className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
               />
-              {isCouponApplied ? (
-                <button
-                  onClick={removeCoupon}
-                  className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600"
-                >
-                  Remove
-                </button>
-              ) : (
-                <button
-                  onClick={applyCoupon}
-                  className="bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-600"
-                >
-                  Apply
-                </button>
-              )}
+              <button
+                onClick={applyCoupon}
+                disabled={!couponCode.trim()}
+                className={`px-4 py-2 rounded-lg font-medium transition ${
+                  couponCode.trim()
+                    ? "bg-indigo-500 dark:bg-indigo-600 text-white hover:bg-indigo-600 dark:hover:bg-indigo-700"
+                    : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                Apply
+              </button>
             </div>
             {isCouponApplied && (
-              <p className="text-green-600 text-sm mt-1">Coupon applied! {discount}% discount</p>
+              <button
+                onClick={removeCoupon}
+                className="text-sm text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
+              >
+                Remove Coupon
+              </button>
             )}
           </div>
 
-          <div>
-            <p className="text-sm font-medium uppercase text-gray-500 mb-2">Payment Method</p>
-            <select
-              onChange={(e) => setPaymentOption(e.target.value)}
-              value={paymentOption}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            >
-              <option value="COD">Cash On Delivery</option>
-              <option value="Online">Online Payment</option>
-            </select>
-          </div>
+          <button
+            onClick={() => setShowAddress(true)}
+            className="w-full mt-6 py-3 bg-indigo-500 dark:bg-indigo-600 text-white rounded-lg hover:bg-indigo-600 dark:hover:bg-indigo-700 font-medium transition"
+          >
+            Proceed to Checkout
+          </button>
         </div>
-
-        <div className="border-t border-gray-200 my-6 pt-6 space-y-3">
-          <div className="flex justify-between">
-            <span className="text-gray-600">Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-600">Tax (2%)</span>
-            <span>${tax.toFixed(2)}</span>
-          </div>
-          {discount > 0 && (
-            <div className="flex justify-between text-green-600">
-              <span>Discount ({discount}%)</span>
-              <span>-${discountAmount.toFixed(2)}</span>
-            </div>
-          )}
-          <div className="flex justify-between text-lg font-bold mt-3 text-gray-800">
-            <span>Total</span>
-            <span>${totalAmount.toFixed(2)}</span>
-          </div>
-        </div>
-
-        <button
-          onClick={placeOrder}
-          disabled={!selectedAddress}
-          className={`w-full py-3 mt-4 font-medium rounded-lg transition ${
-            selectedAddress 
-              ? "bg-indigo-500 text-white hover:bg-indigo-600 cursor-pointer" 
-              : "bg-gray-300 text-gray-500 cursor-not-allowed"
-          }`}
-        >
-          {paymentOption === "COD" ? "Place Order" : "Proceed to Checkout"}
-        </button>
       </div>
+
+      {/* Address Modal */}
+      {showAddress && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-white">Select Delivery Address</h3>
+                <button
+                  onClick={() => setShowAddress(false)}
+                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                >
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {address.length > 0 ? (
+                  address.map((addr) => (
+                    <div
+                      key={addr._id}
+                      onClick={() => setSelectedAddress(addr)}
+                      className={`border rounded-lg p-4 cursor-pointer transition ${
+                        selectedAddress?._id === addr._id
+                          ? "border-indigo-500 dark:border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
+                          : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                      }`}
+                    >
+                      <div className="flex items-start">
+                        <input
+                          type="radio"
+                          checked={selectedAddress?._id === addr._id}
+                          onChange={() => setSelectedAddress(addr)}
+                          className="mt-1 h-4 w-4 text-indigo-600 dark:text-indigo-400 focus:ring-indigo-500"
+                        />
+                        <div className="ml-3">
+                          <p className="font-medium text-gray-800 dark:text-white">{addr.name}</p>
+                          <p className="text-gray-600 dark:text-gray-400 text-sm">{addr.address}, {addr.city}, {addr.state} {addr.zipCode}</p>
+                          <p className="text-gray-600 dark:text-gray-400 text-sm">Phone: {addr.phone}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500 dark:text-gray-400">No addresses found</p>
+                    <button
+                      onClick={() => {
+                        setShowAddress(false);
+                        navigate("/add-address");
+                      }}
+                      className="mt-4 text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium"
+                    >
+                      Add New Address
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => {
+                    setShowAddress(false);
+                    navigate("/add-address");
+                  }}
+                  className="flex-1 py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                >
+                  Add New Address
+                </button>
+                <button
+                  onClick={() => {
+                    if (selectedAddress) {
+                      setShowAddress(false);
+                    } else {
+                      toast.error("Please select an address");
+                    }
+                  }}
+                  disabled={!selectedAddress}
+                  className={`flex-1 py-2 px-4 rounded-lg font-medium transition ${
+                    selectedAddress
+                      ? "bg-indigo-500 dark:bg-indigo-600 text-white hover:bg-indigo-600 dark:hover:bg-indigo-700"
+                      : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                  }`}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
 export default Cart;

@@ -15,6 +15,11 @@ export const AppContextProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [cartItems, setCartItems] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [wishlist, setWishlist] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [loyaltyPoints, setLoyaltyPoints] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
 
   // check seller status
   const fetchSeller = async () => {
@@ -37,6 +42,11 @@ export const AppContextProvider = ({ children }) => {
       if (data.success) {
         setUser(data.user);
         setCartItems(data.user.cart);
+        // Fetch wishlist and notifications for authenticated users
+        if (data.user) {
+          fetchWishlist();
+          fetchNotifications();
+        }
       } else {
         toast.error(data.message);
       }
@@ -58,6 +68,167 @@ export const AppContextProvider = ({ children }) => {
       toast.error(error.message);
     }
   };
+
+  // fetch wishlist
+  const fetchWishlist = async () => {
+    try {
+      const { data } = await axios.get("/api/wishlist");
+      if (data.success) {
+        setWishlist(data.wishlist.products || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch wishlist", error);
+    }
+  };
+
+  // fetch notifications
+  const fetchNotifications = async () => {
+    try {
+      const { data } = await axios.get("/api/notification");
+      if (data.success) {
+        setNotifications(data.notifications || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch notifications", error);
+    }
+  };
+
+  // add product to wishlist
+  const addToWishlist = async (productId) => {
+    try {
+      const { data } = await axios.post("/api/wishlist/add", { productId });
+      if (data.success) {
+        setWishlist(data.wishlist.products);
+        toast.success(data.message);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to add to wishlist");
+    }
+  };
+
+  // remove product from wishlist
+  const removeFromWishlist = async (productId) => {
+    try {
+      const { data } = await axios.post("/api/wishlist/remove", { productId });
+      if (data.success) {
+        setWishlist(data.wishlist.products);
+        toast.success(data.message);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to remove from wishlist");
+    }
+  };
+
+  // mark notification as read
+  const markNotificationAsRead = async (notificationId) => {
+    try {
+      const { data } = await axios.post("/api/notification/read", { notificationId });
+      if (data.success) {
+        setNotifications(notifications.map(n => 
+          n._id === notificationId ? { ...n, read: true } : n
+        ));
+      }
+    } catch (error) {
+      console.error("Failed to mark notification as read", error);
+    }
+  };
+
+  // mark all notifications as read
+  const markAllNotificationsAsRead = async () => {
+    try {
+      const { data } = await axios.post("/api/notification/read-all");
+      if (data.success) {
+        setNotifications(notifications.map(n => ({ ...n, read: true })));
+      }
+    } catch (error) {
+      console.error("Failed to mark all notifications as read", error);
+    }
+  };
+
+  // add product to recently viewed
+  const addToRecentlyViewed = (product) => {
+    setRecentlyViewed(prev => {
+      // Remove if already exists
+      const filtered = prev.filter(item => item._id !== product._id);
+      // Add to beginning
+      const newRecentlyViewed = [product, ...filtered];
+      // Keep only last 10 items
+      return newRecentlyViewed.slice(0, 10);
+    });
+  };
+
+  // fetch loyalty points
+  const fetchLoyaltyPoints = async () => {
+    try {
+      const { data } = await axios.get("/api/loyaltypoints");
+      if (data.success) {
+        setLoyaltyPoints(data.loyaltyPoints);
+      }
+    } catch (error) {
+      console.error("Failed to fetch loyalty points", error);
+    }
+  };
+
+  // fetch recommendations
+  const fetchRecommendations = async () => {
+    try {
+      const { data } = await axios.get("/api/recommendation");
+      if (data.success) {
+        setRecommendations(data.recommendations);
+      }
+    } catch (error) {
+      console.error("Failed to fetch recommendations", error);
+    }
+  };
+
+  // update viewed product
+  const updateViewedProduct = async (productId) => {
+    try {
+      await axios.post("/api/recommendation/view", { productId });
+      // Refresh recommendations after updating
+      fetchRecommendations();
+    } catch (error) {
+      console.error("Failed to update viewed product", error);
+    }
+  };
+
+  // update purchased product
+  const updatePurchasedProduct = async (productId, quantity) => {
+    try {
+      await axios.post("/api/recommendation/purchase", { productId, quantity });
+      // Refresh recommendations after updating
+      fetchRecommendations();
+    } catch (error) {
+      console.error("Failed to update purchased product", error);
+    }
+  };
+
+  // update cart product
+  const updateCartProduct = async (productId) => {
+    try {
+      await axios.post("/api/recommendation/cart", { productId });
+      // Refresh recommendations after updating
+      fetchRecommendations();
+    } catch (error) {
+      console.error("Failed to update cart product", error);
+    }
+  };
+
+  // update wishlist product
+  const updateWishlistProduct = async (productId) => {
+    try {
+      await axios.post("/api/recommendation/wishlist", { productId });
+      // Refresh recommendations after updating
+      fetchRecommendations();
+    } catch (error) {
+      console.error("Failed to update wishlist product", error);
+    }
+  };
+
   // add product to cart
   const addToCart = (itemId) => {
     let cartData = structuredClone(cartItems || {}); // safeguard for undefined
@@ -135,6 +306,15 @@ export const AppContextProvider = ({ children }) => {
       updateCart();
     }
   }, [cartItems]);
+
+  // Add useEffect to fetch loyalty points when user is authenticated
+  useEffect(() => {
+    if (user) {
+      fetchLoyaltyPoints();
+      fetchRecommendations();
+    }
+  }, [user]);
+
   const value = {
     navigate,
     user,
@@ -155,6 +335,29 @@ export const AppContextProvider = ({ children }) => {
     axios,
     fetchProducts,
     setCartItems,
+    // Wishlist functions
+    wishlist,
+    fetchWishlist,
+    addToWishlist,
+    removeFromWishlist,
+    // Notification functions
+    notifications,
+    fetchNotifications,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+    // Recently viewed functions
+    recentlyViewed,
+    addToRecentlyViewed,
+    // Loyalty points functions
+    loyaltyPoints,
+    fetchLoyaltyPoints,
+    // Recommendation functions
+    recommendations,
+    fetchRecommendations,
+    updateViewedProduct,
+    updatePurchasedProduct,
+    updateCartProduct,
+    updateWishlistProduct
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
