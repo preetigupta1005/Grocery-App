@@ -23,8 +23,11 @@ import Notifications from "./pages/Notifications";
 import SearchResults from "./pages/SearchResults";
 import Compare from "./pages/Compare";
 import LoyaltyPoints from "./pages/LoyaltyPoints";
+import Profile from "./pages/Profile";
+import Deals from "./pages/Deals";
 import { CompareProvider } from "./context/CompareContext";
 import CompareBar from "./components/CompareBar";
+import CustomerSupport from "./components/CustomerSupport";
 
 const App = () => {
   const isSellerPath = useLocation().pathname.includes("seller");
@@ -52,6 +55,8 @@ const App = () => {
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/compare" element={<Compare />} />
             <Route path="/loyalty-points" element={<LoyaltyPoints />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/deals" element={<Deals />} />
             
             {/* Static Pages */}
             <Route path="/about" element={<StaticPage page="about" />} />
@@ -80,6 +85,7 @@ const App = () => {
         </div>
         {isSellerPath ? null : <CompareBar />}
         {isSellerPath ? null : <Footer />}
+        {isSellerPath ? null : <CustomerSupport />}
       </div>
     </CompareProvider>
   );

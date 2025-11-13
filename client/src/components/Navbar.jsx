@@ -77,6 +77,7 @@ const Navbar = () => {
       <div className="hidden sm:flex items-center gap-8">
         <Link to={"/"} className="hover:text-indigo-600 transition-colors">Home</Link>
         <Link to={"/products"} className="hover:text-indigo-600 transition-colors">All Products</Link>
+        <Link to={"/deals"} className="hover:text-indigo-600 transition-colors">Deals</Link>
 
         <form onSubmit={handleSearch} className="hidden lg:flex items-center text-sm gap-2 border border-gray-300 px-3 rounded-full focus-within:ring-2 focus-within:ring-indigo-500">
           <input
@@ -212,6 +213,15 @@ const Navbar = () => {
               <ul className="hidden group-hover:block absolute right-0 mt-2 bg-white shadow-lg border border-gray-200 py-2 w-48 rounded-md z-50">
                 <li className="px-4 py-2 text-sm text-gray-700 font-medium border-b border-gray-100">
                   Hello, {user.name?.split(' ')[0] || 'User'}!
+                </li>
+                <li
+                  onClick={() => {
+                    navigate("/profile");
+                    setOpen(false);
+                  }}
+                  className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
+                >
+                  My Profile
                 </li>
                 <li
                   onClick={() => {
@@ -413,6 +423,13 @@ const Navbar = () => {
           </Link>
           <Link 
             onClick={() => setOpen(false)} 
+            to={"/deals"} 
+            className="py-2 px-4 rounded-lg hover:bg-gray-100"
+          >
+            Deals & Offers
+          </Link>
+          <Link 
+            onClick={() => setOpen(false)} 
             to={"/wishlist"} 
             className="py-2 px-4 rounded-lg hover:bg-gray-100"
           >
@@ -443,6 +460,13 @@ const Navbar = () => {
               <div className="px-4 py-2 text-sm text-gray-700 font-medium">
                 Hello, {user.name?.split(' ')[0] || 'User'}!
               </div>
+              <Link
+                onClick={() => setOpen(false)}
+                to="/profile"
+                className="block py-2 px-4 rounded-lg hover:bg-gray-100"
+              >
+                My Profile
+              </Link>
               <Link
                 onClick={() => setOpen(false)}
                 to="/my-orders"

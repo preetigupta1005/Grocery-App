@@ -33,7 +33,11 @@ A full-stack e-commerce grocery application built with the MERN stack (MongoDB, 
 - **Product Comparison** - Compare multiple products side-by-side
 - **Product Reviews** - Read and write product reviews
 - **Notifications** - Stay updated with order and account notifications
-- **Dark Mode** - Toggle between light and dark themes
+- **Deals & Discounts** - Special offers and discount deals
+- **Customer Support** - Live chat support system
+- **Enhanced Order Tracking** - Real-time order status updates
+- **User Profile Management** - Manage personal information and addresses
+- **Dark Mode** - Toggle between light and dark themes with custom SVG toggle
 
 ### Seller Features
 - Seller authentication (login/logout)
@@ -155,6 +159,7 @@ node create-admin.js
 - `POST /api/user/login` - Login as a user
 - `GET /api/user/is-auth` - Check user authentication status
 - `GET /api/user/logout` - Logout user
+- `PUT /api/user/profile` - Update user profile information
 
 ### Seller Endpoints
 - `POST /api/seller/login` - Login as a seller
