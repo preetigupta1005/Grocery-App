@@ -1,10 +1,68 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
 
 @import "tailwindcss";
+
 * {
   font-family: "Outfit", sans-serif;
 }
 
-@theme {
+/* Light mode variables */
+:root {
   --color-primary: #4b0082;
+  --color-background: #ffffff;
+  --color-text: #333333;
+  --color-text-secondary: #666666;
+  --color-border: #e5e5e5;
+  --color-card-bg: #ffffff;
+  --color-header-bg: #ffffff;
+  --color-footer-bg: #f8f8f8;
+}
+
+/* Dark mode variables */
+.dark {
+  --color-background: #1a1a1a;
+  --color-text: #ffffff;
+  --color-text-secondary: #cccccc;
+  --color-border: #444444;
+  --color-card-bg: #2d2d2d;
+  --color-header-bg: #222222;
+  --color-footer-bg: #111111;
+}
+
+/* Apply dark mode styles */
+.dark {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+/* Ensure proper contrast for form elements in dark mode */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #333333;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* Ensure buttons have proper contrast in dark mode */
+.dark button {
+  color: var(--color-text);
+}
+
+/* Ensure links have proper contrast in dark mode */
+.dark a {
+  color: #818cf8; /* Indigo-400 */
+}
+
+.dark a:hover {
+  color: #6366f1; /* Indigo-500 */
+}
+
+@theme {
+  --color-primary: var(--color-primary);
 }
